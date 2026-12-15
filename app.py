@@ -188,8 +188,7 @@ ranking = (
             .reset_index()
             .sort_values("Total_Complaints", ascending=False)
         )
-
-        ranking.insert(0, "Rank", range(1, len(ranking) + 1))
+ranking.insert(0, "Rank", range(1, len(ranking) + 1))
 
         st.dataframe(
             ranking,
