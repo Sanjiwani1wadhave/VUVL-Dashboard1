@@ -155,31 +155,35 @@ with left:
     st.plotly_chart(fig, use_container_width=True)
 
 with right:
-    st.subheader("Area-wise Complaints")
-    areas = (
-        df.groupby("SUBDIVISION")
-        .size()
-        .reset_index(name="Count")
-        .sort_values("Count", ascending=False)
-    )
- fig = px.bar(
-        areas.head(10),
-        x="SUBDIVISION", y="Count",
-        title="Top 10 Areas"
-    )
-    st.plotly_chart(fig, use_container_width=True)
+        st.subheader("Area-wise Complaints")
 
-# Ranked table
-st.subheader("🏆 Area-wise Complaint Ranking")
+        areas = (
+            df.groupby("SUBDIVISION")
+            .size()
+            .reset_index(name="Count")
+            .sort_values("Count", ascending=False)
+        )
 
-ranking = (
-    df.groupby("SUBDIVISION")
-    .agg(
-        Total_Complaints=("DOCKET_NO", "count"),
-        Closed=("STATUS", lambda x: (x == "CLOSED").sum()),
-        Open=("STATUS", lambda x: x.isin(
-            ["OPEN", "IN PROGRESS"]
-        ).sum())
+        fig = px.bar(
+            areas.head(10),
+            x="SUBDIVISION", y="Count",
+            title="Top 10 Areas"
+        )
+        st.plotly_chart(fig, use_container_width=True)
+
+        # Ranked table
+        st.subheader("🏆 Area-wise Complaint Ranking")
+
+        ranking = (
+            df.groupby("SUBDIVISION")
+            .agg(
+                Total_Complaints=("DOCKET_NO", "count"),
+                Closed=("STATUS", lambda x: (x == "CLOSED").sum()),
+                Open=("STATUS", lambda x: x.isin(
+                    ["OPEN", "IN PROGRESS"]
+                ).sum())
+            )
+        )
     )
     .reset_index()
     .sort_values("Total_Complaints", ascending=False)
