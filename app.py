@@ -174,20 +174,7 @@ with right:
         # Ranked table
         st.subheader("🏆 Area-wise Complaint Ranking")
 
-        ranking = (
-            df.groupby("SUBDIVISION")
-            .agg(
-                Total_Complaints=("DOCKET_NO", "count"),
-                Closed=("STATUS", lambda x: (x == "CLOSED").sum()),
-                Open=("STATUS", lambda x: x.isin(
-                    ["OPEN", "IN PROGRESS"]
-                ).sum())
-            )
-        )
-    )
-    .reset_index()
-    .sort_values("Total_Complaints", ascending=False)
-)
+        
 
 ranking = (
             df.groupby("SUBDIVISION")
