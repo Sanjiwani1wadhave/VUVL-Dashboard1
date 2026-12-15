@@ -136,9 +136,12 @@ if not daily.empty:
 
 # Category analysis
 left, right = st.columns(2)
+# Category analysis
+left, right = st.columns(2)
 
 with left:
     st.subheader("Complaint Categories")
+
     category = (
         df.groupby("NATURE")
         .size()
@@ -155,64 +158,63 @@ with left:
     st.plotly_chart(fig, use_container_width=True)
 
 with right:
-        st.subheader("Area-wise Complaints")
+    st.subheader("Area-wise Complaints")
 
-        areas = (
-            df.groupby("SUBDIVISION")
-            .size()
-            .reset_index(name="Count")
-            .sort_values("Count", ascending=False)
+    areas = (
+        df.groupby("SUBDIVISION")
+        .size()
+        .reset_index(name="Count")
+        .sort_values("Count", ascending=False)
+    )
+
+    fig = px.bar(
+        areas.head(10),
+        x="SUBDIVISION", y="Count",
+        title="Top 10 Areas"
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+    # Ranked table
+    st.subheader("🏆 Area-wise Complaint Ranking")
+
+    ranking = (
+        df.groupby("SUBDIVISION")
+        .agg(
+            Total_Complaints=("DOCKET_NO", "count"),
+            Closed=("STATUS", lambda x: (x == "CLOSED").sum()),
+            Open=("STATUS", lambda x: x.isin(
+                ["OPEN", "IN PROGRESS"]
+            ).sum())
         )
+        .reset_index()
+        .sort_values("Total_Complaints", ascending=False)
+    )
 
-        fig = px.bar(
-            areas.head(10),
-            x="SUBDIVISION", y="Count",
-            title="Top 10 Areas"
-        )
-        st.plotly_chart(fig, use_container_width=True)
+    ranking.insert(0, "Rank", range(1, len(ranking) + 1))
 
-        # Ranked table
-        st.subheader("🏆 Area-wise Complaint Ranking")
+    st.dataframe(
+        ranking,
+        use_container_width=True,
+        hide_index=True
+    )
 
-        
+    # Status distribution
+    st.subheader("Complaint Status Distribution")
 
-ranking = (
-            df.groupby("SUBDIVISION")
-            .agg(
-                Total_Complaints=("DOCKET_NO", "count"),
-                Closed=("STATUS", lambda x: (x == "CLOSED").sum()),
-                Open=("STATUS", lambda x: x.isin(
-                    ["OPEN", "IN PROGRESS"]
-                ).sum())
-            )
-            .reset_index()
-            .sort_values("Total_Complaints", ascending=False)
-        )
-        ranking.insert(0, "Rank", range(1, len(ranking) + 1))
+    status_data = (
+        df.groupby("STATUS")
+        .size()
+        .reset_index(name="Count")
+    )
 
-        st.dataframe(
-            ranking,
-            use_container_width=True,
-            hide_index=True
-        )
+    fig = px.pie(
+        status_data,
+        names="STATUS",
+        values="Count",
+        hole=0.45
+    )
 
-        # Status distribution
-        st.subheader("Complaint Status Distribution")
-
-        status_data = (
-            df.groupby("STATUS")
-            .size()
-            .reset_index(name="Count")
-        )
-
-        fig = px.pie(
-            status_data,
-            names="STATUS",
-            values="Count",
-            hole=0.45
-        )
-
-        st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True)
 
 # Data table
 st.subheader("📋 Complaint Records")
