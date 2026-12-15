@@ -12,6 +12,7 @@ st.set_page_config(
 st.title("⚡ VUVL Dashboard")
 st.caption("Electricity Consumer Complaint Analysis")
 
+
 # Load dataset
 @st.cache_data
 def load_data():
@@ -23,13 +24,16 @@ def load_data():
     df.columns = df.columns.str.strip()
 
     df["LOGGED_AT"] = pd.to_datetime(
-        df["LOGGED_AT"], format="mixed",
-        dayfirst=True, errors="coerce"
+        df["LOGGED_AT"],
+        format="mixed",
+        dayfirst=True,
+        errors="coerce"
     )
-
     df["CLOSED_AT"] = pd.to_datetime(
-        df["CLOSED_AT"], format="mixed",
-        dayfirst=True, errors="coerce"
+        df["CLOSED_AT"],
+        format="mixed",
+        dayfirst=True,
+        errors="coerce"
     )
 
     for col in ["NATURE", "SUBDIVISION", "STATUS", "MODE"]:
@@ -38,7 +42,6 @@ def load_data():
     df["STATUS"] = df["STATUS"].str.upper()
     df["NATURE"] = df["NATURE"].str.upper()
     df["SUBDIVISION"] = df["SUBDIVISION"].str.upper()
-
     df["DATE"] = df["LOGGED_AT"].dt.date
 
     df["RESOLUTION_HOURS"] = (
@@ -47,11 +50,13 @@ def load_data():
 
     return df
 
+
 df = load_data()
 
 if df.empty:
-    st.error("Dataset not found. Check CSV file in GitHub.")
+    st.error("Dataset not found or empty. Check dockets_combined.csv in GitHub.")
     st.stop()
+
 
 # Sidebar filters
 st.sidebar.header("Dashboard Filters")
@@ -64,11 +69,9 @@ if not valid_dates.empty:
         value=(valid_dates.min(), valid_dates.max())
     )
 
-    if isinstance(date_range, tuple) and len(date_range) == 2:
+    if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
         start, end = date_range
-        df = df[
-            df["DATE"].between(start, end)
-        ]
+        df = df[df["DATE"].between(start, end)]
 
 nature_options = sorted(df["NATURE"].unique())
 area_options = sorted(df["SUBDIVISION"].unique())
@@ -77,44 +80,37 @@ status_options = sorted(df["STATUS"].unique())
 selected_nature = st.sidebar.multiselect(
     "Complaint Category", nature_options
 )
-
 selected_area = st.sidebar.multiselect(
     "Area / Subdivision", area_options
 )
-
 selected_status = st.sidebar.multiselect(
     "Complaint Status", status_options
 )
 
 if selected_nature:
     df = df[df["NATURE"].isin(selected_nature)]
-
 if selected_area:
     df = df[df["SUBDIVISION"].isin(selected_area)]
-
 if selected_status:
     df = df[df["STATUS"].isin(selected_status)]
+
 
 # KPI metrics
 total = len(df)
 closed = (df["STATUS"] == "CLOSED").sum()
-open_cases = df["STATUS"].isin(
-    ["OPEN", "IN PROGRESS"]
-).sum()
+open_cases = df["STATUS"].isin(["OPEN", "IN PROGRESS"]).sum()
 
 resolution = df["RESOLUTION_HOURS"].dropna()
-avg_resolution = (
-    resolution.mean() if not resolution.empty else 0
-)
+avg_resolution = resolution.mean() if not resolution.empty else 0
 
 c1, c2, c3, c4 = st.columns(4)
-
 c1.metric("Total Complaints", f"{total:,}")
 c2.metric("Closed Complaints", f"{closed:,}")
 c3.metric("Open Complaints", f"{open_cases:,}")
 c4.metric("Avg Resolution Hours", f"{avg_resolution:.2f}")
 
 st.divider()
+
 
 # Daily trend
 st.subheader("📈 Daily Complaint Trend")
@@ -128,14 +124,15 @@ daily = (
 
 if not daily.empty:
     fig = px.line(
-        daily, x="DATE", y="Complaints",
+        daily,
+        x="DATE",
+        y="Complaints",
         markers=True,
         title="Complaints Logged Per Day"
     )
     st.plotly_chart(fig, use_container_width=True)
 
-# Category analysis
-left, right = st.columns(2)
+
 # Category analysis
 left, right = st.columns(2)
 
@@ -151,11 +148,13 @@ with left:
 
     fig = px.bar(
         category.head(10),
-        x="Count", y="NATURE",
+        x="Count",
+        y="NATURE",
         orientation="h",
         title="Top 10 Complaint Categories"
     )
     st.plotly_chart(fig, use_container_width=True)
+
 
 with right:
     st.subheader("Area-wise Complaints")
@@ -169,52 +168,53 @@ with right:
 
     fig = px.bar(
         areas.head(10),
-        x="SUBDIVISION", y="Count",
+        x="SUBDIVISION",
+        y="Count",
         title="Top 10 Areas"
     )
     st.plotly_chart(fig, use_container_width=True)
 
-    # Ranked table
-    st.subheader("🏆 Area-wise Complaint Ranking")
 
-    ranking = (
-        df.groupby("SUBDIVISION")
-        .agg(
-            Total_Complaints=("DOCKET_NO", "count"),
-            Closed=("STATUS", lambda x: (x == "CLOSED").sum()),
-            Open=("STATUS", lambda x: x.isin(
-                ["OPEN", "IN PROGRESS"]
-            ).sum())
-        )
-        .reset_index()
-        .sort_values("Total_Complaints", ascending=False)
+# Area-wise complaint ranking
+st.subheader("🏆 Area-wise Complaint Ranking")
+
+ranking = (
+    df.groupby("SUBDIVISION")
+    .agg(
+        Total_Complaints=("DOCKET_NO", "count"),
+        Closed=("STATUS", lambda x: (x == "CLOSED").sum()),
+        Open=("STATUS", lambda x: x.isin(["OPEN", "IN PROGRESS"]).sum())
     )
+    .reset_index()
+    .sort_values("Total_Complaints", ascending=False)
+)
 
-    ranking.insert(0, "Rank", range(1, len(ranking) + 1))
+ranking.insert(0, "Rank", range(1, len(ranking) + 1))
 
-    st.dataframe(
-        ranking,
-        use_container_width=True,
-        hide_index=True
-    )
+st.dataframe(
+    ranking,
+    use_container_width=True,
+    hide_index=True
+)
 
-    # Status distribution
-    st.subheader("Complaint Status Distribution")
 
-    status_data = (
-        df.groupby("STATUS")
-        .size()
-        .reset_index(name="Count")
-    )
+# Status distribution
+st.subheader("Complaint Status Distribution")
 
-    fig = px.pie(
-        status_data,
-        names="STATUS",
-        values="Count",
-        hole=0.45
-    )
+status_data = (
+    df.groupby("STATUS")
+    .size()
+    .reset_index(name="Count")
+)
 
-    st.plotly_chart(fig, use_container_width=True)
+fig = px.pie(
+    status_data,
+    names="STATUS",
+    values="Count",
+    hole=0.45
+)
+st.plotly_chart(fig, use_container_width=True)
+
 
 # Data table
 st.subheader("📋 Complaint Records")
@@ -225,11 +225,14 @@ display_cols = [
     "MODE", "CONS_CAT"
 ]
 
+available_cols = [col for col in display_cols if col in df.columns]
+
 st.dataframe(
-    df[display_cols],
+    df[available_cols],
     use_container_width=True,
     hide_index=True
 )
+
 
 # Download filtered data
 st.download_button(
@@ -240,4 +243,3 @@ st.download_button(
 )
 
 st.caption("VUVL Dashboard | Complaint Analytics")
-    fig…
