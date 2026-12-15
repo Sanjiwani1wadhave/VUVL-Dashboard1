@@ -189,26 +189,44 @@ with right:
     .sort_values("Total_Complaints", ascending=False)
 )
 
-ranking.insert(0, "Rank", range(1, len(ranking) + 1))
+ranking = (
+            df.groupby("SUBDIVISION")
+            .agg(
+                Total_Complaints=("DOCKET_NO", "count"),
+                Closed=("STATUS", lambda x: (x == "CLOSED").sum()),
+                Open=("STATUS", lambda x: x.isin(
+                    ["OPEN", "IN PROGRESS"]
+                ).sum())
+            )
+            .reset_index()
+            .sort_values("Total_Complaints", ascending=False)
+        )
 
-st.dataframe(ranking, use_container_width=True, hide_index=True)
+        ranking.insert(0, "Rank", range(1, len(ranking) + 1))
 
-# Status distribution
-st.subheader("Complaint Status Distribution")
+        st.dataframe(
+            ranking,
+            use_container_width=True,
+            hide_index=True
+        )
 
-status_data = (
-    df.groupby("STATUS")
-    .size()
-    .reset_index(name="Count")
-)
+        # Status distribution
+        st.subheader("Complaint Status Distribution")
 
-fig = px.pie(
-    status_data,
-    names="STATUS",
-    values="Count",
-    hole=0.45
-)
-st.plotly_chart(fig, use_container_width=True)
+        status_data = (
+            df.groupby("STATUS")
+            .size()
+            .reset_index(name="Count")
+        )
+
+        fig = px.pie(
+            status_data,
+            names="STATUS",
+            values="Count",
+            hole=0.45
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
 
 # Data table
 st.subheader("📋 Complaint Records")
