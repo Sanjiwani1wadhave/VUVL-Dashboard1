@@ -16,7 +16,7 @@ st.caption("Electricity Consumer Complaint Analysis")
 # Load dataset
 @st.cache_data
 def load_data():
-    file = Path("dockets_combined.csv")
+    file = Path("dockets_combined_clean.csv")
     if not file.exists():
         return pd.DataFrame()
 
