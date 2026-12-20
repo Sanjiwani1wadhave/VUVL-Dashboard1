@@ -1,30 +1,26 @@
-VUVL Data Pipeline
+# VUVL Data Pipeline
 
-Project Description
+## Description
+This project combines electricity consumer complaint CSV files and removes personal information columns.
 
-This project combines electricity consumer complaint CSV files and removes personal information columns from the processed output.
-
-Personal Data Fields Removed
-
+## Personal Data Removed
 - CONSUMER_NAME
 - CONTACT
 - PHONE
 - ADDRESS
 
-Pipeline Execution
+## Requirements
+Install Python and pandas:
 
-Run the pipeline using:
+pip install pandas
 
+## Input Files
+Keep the original CSV files inside a folder named raw_files.
+Do not upload raw personal data to GitHub.
+
+## Run Pipeline
 python pipeline.py
 
-Output
-
+## Output
 The pipeline generates:
-
-"dockets_combined_clean.csv"
-
-Verification
-
-- 13 CSV files processed.
-- 36,524 records generated.
-- Personal columns absent from the cleaned output.
+dockets_combined_clean.csv
