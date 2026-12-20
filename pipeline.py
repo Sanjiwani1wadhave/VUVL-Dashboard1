@@ -1,38 +1,27 @@
+
 from pathlib import Path
 import pandas as pd
 
-RAW_DIR = Path("data/raw")
-OUTPUT_FILE = Path("dockets_combined_clean.csv")
+RAW_DIR = Path("/content/my_project")
+OUTPUT_FILE = Path("/content/dockets_combined_clean.csv")
 
-def run_pipeline():
-    files = list(RAW_DIR.glob("*.csv"))
+personal_columns = [
+    "CONSUMER_NAME", "CONTACT", "PHONE", "ADDRESS"
+]
 
-    if not files:
-        raise FileNotFoundError(
-            "No raw CSV files found in data/raw"
-        )
+files = list(RAW_DIR.glob("*.csv"))
 
-    frames = []
+frames = []
 
-    for file in files:
-        df = pd.read_csv(file)
-        df.columns = df.columns.str.strip().str.upper()
+for file in files:
+    df = pd.read_csv(file)
+    df.columns = df.columns.str.strip().str.upper()
+    df = df.drop(columns=personal_columns, errors="ignore")
+    frames.append(df)
 
-        # Remove personal information
-        df = df.drop(
-            columns=["CONSUMER_NAME", "CONTACT",
-                     "PHONE", "ADDRESS"],
-            errors="ignore"
-        )
+combined = pd.concat(frames, ignore_index=True)
+combined.to_csv(OUTPUT_FILE, index=False)
 
-        frames.append(df)
-
-    combined = pd.concat(frames, ignore_index=True)
-    combined.to_csv(OUTPUT_FILE, index=False)
-
-    print("Pipeline completed successfully!")
-    print("Total records:", len(combined))
-    print("Output:", OUTPUT_FILE)
-
-if _name_ == "_main_":
-    run_pipeline()
+print("Pipeline completed successfully!")
+print("Files processed:", len(files))
+print("Total records:", len(combined))
