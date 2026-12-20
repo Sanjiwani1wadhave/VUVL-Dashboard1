@@ -1,0 +1,30 @@
+VUVL Data Pipeline
+
+Project Description
+
+This project combines electricity consumer complaint CSV files and removes personal information columns from the processed output.
+
+Personal Data Fields Removed
+
+- CONSUMER_NAME
+- CONTACT
+- PHONE
+- ADDRESS
+
+Pipeline Execution
+
+Run the pipeline using:
+
+python pipeline.py
+
+Output
+
+The pipeline generates:
+
+"dockets_combined_clean.csv"
+
+Verification
+
+- 13 CSV files processed.
+- 36,524 records generated.
+- Personal columns absent from the cleaned output.
