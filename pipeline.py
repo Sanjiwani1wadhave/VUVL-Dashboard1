@@ -2,8 +2,8 @@
 from pathlib import Path
 import pandas as pd
 
-RAW_DIR = Path("/content/my_project")
-OUTPUT_FILE = Path("/content/dockets_combined_clean.csv")
+RAW_DIR = Path("raw_files")
+OUTPUT_FILE = Path("dockets_combined_clean.csv")
 
 personal_columns = [
     "CONSUMER_NAME", "CONTACT", "PHONE", "ADDRESS"
