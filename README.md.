@@ -24,3 +24,19 @@ python pipeline.py
 ## Output
 The pipeline generates:
 dockets_combined_clean.csv
+
+## Database Rebuild
+
+The pipeline rebuilds the DuckDB database from the original CSV files.
+
+Run:
+python pipeline.py
+
+## Generated Files
+- dockets_combined_clean.csv
+- vuvl_database.duckdb
+- privacy_verification.txt
+
+The verification note records the generated CSV and database schema checks.
+
+Do not upload raw personal data to GitHub.
