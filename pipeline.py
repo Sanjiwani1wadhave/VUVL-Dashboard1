@@ -2,7 +2,7 @@ from pathlib import Path
 import pandas as pd
 import duckdb
 
-BASE_DIR = Path(_file_).resolve().parent
+python pipeline.py
 RAW_DIR = BASE_DIR / "raw_files"
 OUTPUT_FILE = BASE_DIR / "dockets_combined_clean.csv"
 DB_FILE = BASE_DIR / "vuvl_database.duckdb"
