@@ -77,5 +77,5 @@ def rebuild():
     print("Database rebuilt:", DB_FILE.name)
     print("Privacy verification note created.")
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     rebuild()
