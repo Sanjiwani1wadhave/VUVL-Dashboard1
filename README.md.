@@ -12,7 +12,7 @@ This project combines electricity consumer complaint CSV files and removes perso
 ## Requirements
 Install Python and pandas:
 
-pip install pandas
+pip install -r requirements.txt
 
 ## Input Files
 Keep the original CSV files inside a folder named raw_files.
@@ -30,7 +30,7 @@ dockets_combined_clean.csv
 The pipeline rebuilds the DuckDB database from the original CSV files.
 
 Run:
-python pipeline.py
+python "pipeline (4) (1).py"
 
 ## Generated Files
 - dockets_combined_clean.csv
