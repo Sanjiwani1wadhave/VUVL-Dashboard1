@@ -19,7 +19,7 @@ Keep the original CSV files inside a folder named raw_files.
 Do not upload raw personal data to GitHub.
 
 ## Run Pipeline
-python pipeline.py
+python "pipeline (4) (1).py"
 
 ## Output
 The pipeline generates:
