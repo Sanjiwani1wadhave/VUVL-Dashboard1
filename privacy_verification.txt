@@ -1,0 +1,1 @@
+VUVL Privacy Verification\nConfigured personal columns removed before output.\nClean CSV created successfully.\nDuckDB database rebuilt from scratch.\nDatabase table: dockets\nRecords verified: 36524\nVerification scope: generated CSV and database schema.\n
