@@ -71,13 +71,13 @@ def rebuild():
     combined.to_csv(OUTPUT_FILE, index=False, encoding="utf-8")
 
     NOTE_FILE.write_text(
-        "VUVL Privacy Verification\\n"
-        "Configured personal columns removed before output.\\n"
-        "Clean CSV created successfully.\\n"
-        "DuckDB database rebuilt from scratch.\\n"
-        "Database table: dockets\\n"
-        f"Records verified: {count}\\n"
-        "Verification scope: generated CSV and database schema.\\n",
+        "VUVL Privacy Verification\n"
+        "Configured personal columns removed before output.\n"
+        "Clean CSV created successfully.\n"
+        "DuckDB database rebuilt from scratch.\n"
+        "Database table: dockets\n"
+        f"Records verified: {count}\n"
+        "Verification scope: generated CSV and database schema.\n",
         encoding="utf-8",
     )
 
